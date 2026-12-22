@@ -13,3 +13,7 @@ app.add_middleware(
 @app.get("/api/health")
 def health():
     return {"status": "healthy", "service": "PortSync"}
+
+from app.api.simulation import router as simulation_router
+
+app.include_router(simulation_router)
