@@ -21,9 +21,6 @@ It combines discrete-event simulation, an interactive digital twin, constraint-b
 ![OR-Tools](https://img.shields.io/badge/Optimization-OR--Tools-4285F4?style=flat-square)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=three.js&logoColor=white)
 
-
-![PortSync Digital Twin](docs/screenshots/digital-twin.png)
-
 <!-- PORTSYNC_HEADER_END -->
 
 ![PortSync simulation demonstration](docs/screenshots/demo.gif)
