@@ -12,6 +12,20 @@ It combines discrete-event simulation, an interactive digital twin, constraint-b
 
 ---
 
+<!-- PORTSYNC_HEADER_START -->
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![SimPy](https://img.shields.io/badge/Simulation-SimPy-3F626E?style=flat-square)
+![OR-Tools](https://img.shields.io/badge/Optimization-OR--Tools-4285F4?style=flat-square)
+![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=three.js&logoColor=white)
+
+
+![PortSync Digital Twin](docs/screenshots/digital-twin.png)
+
+<!-- PORTSYNC_HEADER_END -->
+
 ## Table of Contents
 
 - [Overview](#overview)
@@ -86,33 +100,21 @@ PortSync addresses this gap by connecting visualization with an executable simul
 
 ## Application Preview
 
-### Command Centre
+| Command Centre | Digital Twin |
+| :---: | :---: |
+| ![Command Centre](docs/screenshots/command-centre.png) | ![Digital Twin](docs/screenshots/digital-twin.png) |
 
-![Command Centre](docs/screenshots/command-centre.png)
+| Operations Planner | Cargo & Dispatch |
+| :---: | :---: |
+| ![Operations Planner](docs/screenshots/operations-planner.png) | ![Cargo & Dispatch](docs/screenshots/cargo-dispatch.png) |
 
-### Digital Twin
+| Resources | Simulation & Recovery |
+| :---: | :---: |
+| ![Resources](docs/screenshots/resources.png) | ![Simulation & Recovery](docs/screenshots/simulation-recovery.png) |
 
-![Digital Twin](docs/screenshots/digital-twin.png)
-
-### Operations Planner
-
-![Operations Planner](docs/screenshots/operations-planner.png)
-
-### Cargo & Dispatch
-
-![Cargo & Dispatch](docs/screenshots/cargo-dispatch.png)
-
-### Resources
-
-![Resources](docs/screenshots/resources.png)
-
-### Simulation & Recovery
-
-![Simulation & Recovery](docs/screenshots/simulation-recovery.png)
-
-### Analytics & Performance
-
-![Analytics & Performance](docs/screenshots/analytics.png)
+| Analytics & Performance |
+| :---: |
+| ![Analytics & Performance](docs/screenshots/analytics.png) |
 
 ---
 
@@ -605,38 +607,141 @@ Performance depends on the scenario, vessel manifest, resource availability, dis
 
 ```text
 PortSync/
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── app/
-│   │   ├── features/
-│   │   │   ├── command-center/
-│   │   │   ├── digital-twin/
-│   │   │   ├── operations-planner/
-│   │   │   ├── cargo-dispatch/
-│   │   │   ├── resources/
-│   │   │   ├── simulation-recovery/
-│   │   │   └── analytics/
-│   │   ├── layouts/
-│   │   ├── services/
-│   │   ├── store/
-│   │   ├── types/
-│   │   ├── App.tsx
-│   │   └── main.tsx
-│   ├── package.json
-│   └── vite.config.ts
-│
 ├── backend/
 │   ├── app/
 │   │   ├── api/
+│   │   │   ├── __init__.py
+│   │   │   └── simulation.py
+│   │   ├── core/
+│   │   │   └── __init__.py
 │   │   ├── models/
-│   │   ├── simulation/
+│   │   │   ├── __init__.py
+│   │   │   └── domain.py
 │   │   ├── optimization/
+│   │   │   ├── __init__.py
+│   │   │   └── recovery.py
+│   │   ├── realtime/
+│   │   │   └── __init__.py
 │   │   ├── services/
+│   │   │   ├── __init__.py
+│   │   │   ├── analytics.py
+│   │   │   ├── cargo.py
+│   │   │   ├── cargo_worklist.py
+│   │   │   ├── comparison.py
+│   │   │   ├── planner.py
+│   │   │   ├── recovery_sandbox.py
+│   │   │   └── resource_readiness.py
+│   │   ├── simulation/
+│   │   │   ├── __init__.py
+│   │   │   ├── digital_twin_replay.py
+│   │   │   ├── dispatch.py
+│   │   │   ├── disruptions.py
+│   │   │   ├── engine.py
+│   │   │   ├── incident.py
+│   │   │   ├── seed.py
+│   │   │   └── shift_flow.py
+│   │   ├── __init__.py
 │   │   └── main.py
+│   ├── data/
+│   │   └── .gitkeep
 │   ├── tests/
+│   │   ├── .gitkeep
+│   │   └── test_simulation.py
 │   └── requirements.txt
-│
+├── docs/
+│   ├── screenshots/
+│   │   ├── analytics.png
+│   │   ├── cargo-dispatch.png
+│   │   ├── command-centre.png
+│   │   ├── digital-twin.png
+│   │   ├── operations-planner.png
+│   │   ├── resources.png
+│   │   └── simulation-recovery.png
+│   ├── .gitkeep
+│   └── openapi.json
+├── frontend/
+│   ├── public/
+│   │   ├── favicon.svg
+│   │   └── icons.svg
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── .gitkeep
+│   │   │   └── simulationTime.ts
+│   │   ├── assets/
+│   │   │   ├── hero.png
+│   │   │   ├── react.svg
+│   │   │   └── vite.svg
+│   │   ├── components/
+│   │   │   └── .gitkeep
+│   │   ├── features/
+│   │   │   ├── analytics/
+│   │   │   │   ├── .gitkeep
+│   │   │   │   ├── Analytics.css
+│   │   │   │   ├── Analytics.tsx
+│   │   │   │   ├── AnalyticsCharts.tsx
+│   │   │   │   └── utils.ts
+│   │   │   ├── cargo-dispatch/
+│   │   │   │   ├── .gitkeep
+│   │   │   │   ├── CargoDispatch.css
+│   │   │   │   ├── CargoDispatch.tsx
+│   │   │   │   └── types.ts
+│   │   │   ├── command-center/
+│   │   │   │   ├── .gitkeep
+│   │   │   │   ├── CommandCentre.css
+│   │   │   │   ├── CommandCentre.tsx
+│   │   │   │   ├── selectors.ts
+│   │   │   │   └── TerminalOverview.tsx
+│   │   │   ├── digital-twin/
+│   │   │   │   ├── .gitkeep
+│   │   │   │   ├── DigitalTwin.css
+│   │   │   │   ├── DigitalTwin.tsx
+│   │   │   │   ├── terminalScene.ts
+│   │   │   │   └── TerminalViewport.tsx
+│   │   │   ├── operations-planner/
+│   │   │   │   ├── .gitkeep
+│   │   │   │   ├── OperationsPlanner.css
+│   │   │   │   ├── OperationsPlanner.tsx
+│   │   │   │   └── types.ts
+│   │   │   ├── resources/
+│   │   │   │   ├── .gitkeep
+│   │   │   │   ├── Resources.css
+│   │   │   │   ├── Resources.tsx
+│   │   │   │   └── types.ts
+│   │   │   └── simulation-recovery/
+│   │   │       ├── .gitkeep
+│   │   │       ├── RecoveryMap.tsx
+│   │   │       ├── scenarioStorage.ts
+│   │   │       ├── SimulationRecovery.css
+│   │   │       ├── SimulationRecovery.tsx
+│   │   │       └── types.ts
+│   │   ├── hooks/
+│   │   │   └── .gitkeep
+│   │   ├── layouts/
+│   │   │   ├── .gitkeep
+│   │   │   └── AppLayout.tsx
+│   │   ├── services/
+│   │   │   ├── .gitkeep
+│   │   │   └── api.ts
+│   │   ├── store/
+│   │   │   ├── .gitkeep
+│   │   │   └── simulationStore.ts
+│   │   ├── types/
+│   │   │   ├── .gitkeep
+│   │   │   └── api.generated.ts
+│   │   ├── App.css
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   └── main.tsx
+│   ├── .gitignore
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── README.md
+│   ├── tsconfig.app.json
+│   ├── tsconfig.json
+│   ├── tsconfig.node.json
+│   └── vite.config.ts
 ├── .gitignore
 └── README.md
 ```
