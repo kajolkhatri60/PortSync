@@ -1,0 +1,1060 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PortSync API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulation/state": {
+      "get": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Get State",
+        "operationId": "get_state_api_simulation_state_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TerminalState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulation/advance": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Advance Simulation",
+        "operationId": "advance_simulation_api_simulation_advance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TerminalState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulation/reset": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Reset Simulation",
+        "operationId": "reset_simulation_api_simulation_reset_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TerminalState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulation/disruptions": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Inject Disruption",
+        "operationId": "inject_disruption_api_simulation_disruptions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisruptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TerminalState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulation/metrics": {
+      "get": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Get Metrics",
+        "operationId": "get_metrics_api_simulation_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulation/compare": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Compare Simulation",
+        "operationId": "compare_simulation_api_simulation_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComparisonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulation/dashboard": {
+      "get": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Get Dashboard",
+        "operationId": "get_dashboard_api_simulation_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdvanceRequest": {
+        "properties": {
+          "seconds": {
+            "type": "integer",
+            "multipleOf": 30.0,
+            "maximum": 3600.0,
+            "minimum": 30.0,
+            "title": "Seconds",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "title": "AdvanceRequest"
+      },
+      "Berth": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "max_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Length M"
+          },
+          "max_draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Draft M"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResourceStatus",
+            "default": "available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "max_length_m",
+          "max_draft_m"
+        ],
+        "title": "Berth"
+      },
+      "CargoType": {
+        "type": "string",
+        "enum": [
+          "dry",
+          "reefer",
+          "hazardous"
+        ],
+        "title": "CargoType"
+      },
+      "ComparisonRequest": {
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Resource Id"
+          },
+          "duration_s": {
+            "type": "integer",
+            "multipleOf": 30.0,
+            "maximum": 1800.0,
+            "minimum": 30.0,
+            "title": "Duration S",
+            "default": 600
+          },
+          "horizon_s": {
+            "type": "integer",
+            "multipleOf": 30.0,
+            "maximum": 7200.0,
+            "minimum": 60.0,
+            "title": "Horizon S",
+            "default": 1200
+          }
+        },
+        "type": "object",
+        "required": [
+          "resource_id"
+        ],
+        "title": "ComparisonRequest"
+      },
+      "Container": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "vessel_id": {
+            "type": "string",
+            "title": "Vessel Id"
+          },
+          "dispatched_at_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispatched At S"
+          },
+          "cargo_type": {
+            "$ref": "#/components/schemas/CargoType"
+          },
+          "size_teu": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ],
+            "title": "Size Teu",
+            "default": 1
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority",
+            "default": 2
+          },
+          "transport_mode": {
+            "$ref": "#/components/schemas/TransportMode"
+          },
+          "customs_cleared": {
+            "type": "boolean",
+            "title": "Customs Cleared",
+            "default": false
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          },
+          "location_type": {
+            "type": "string",
+            "enum": [
+              "vessel",
+              "berth",
+              "yard",
+              "truck",
+              "train",
+              "dispatched"
+            ],
+            "title": "Location Type",
+            "default": "vessel"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "vessel_id",
+          "cargo_type",
+          "transport_mode"
+        ],
+        "title": "Container"
+      },
+      "Crane": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "berth_id": {
+            "type": "string",
+            "title": "Berth Id"
+          },
+          "moves_per_hour": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Moves Per Hour"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResourceStatus",
+            "default": "available"
+          },
+          "vibration_mm_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Vibration Mm S",
+            "default": 0
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "berth_id",
+          "moves_per_hour"
+        ],
+        "title": "Crane"
+      },
+      "Disruption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "resource_id": {
+            "type": "string",
+            "title": "Resource Id"
+          },
+          "start_time_s": {
+            "type": "integer",
+            "title": "Start Time S"
+          },
+          "end_time_s": {
+            "type": "integer",
+            "title": "End Time S"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "active",
+              "resolved"
+            ],
+            "title": "Status",
+            "default": "scheduled"
+          },
+          "previous_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourceStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "resource_id",
+          "start_time_s",
+          "end_time_s"
+        ],
+        "title": "Disruption"
+      },
+      "DisruptionRequest": {
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Resource Id"
+          },
+          "duration_s": {
+            "type": "integer",
+            "multipleOf": 30.0,
+            "maximum": 1800.0,
+            "minimum": 30.0,
+            "title": "Duration S",
+            "default": 120
+          }
+        },
+        "type": "object",
+        "required": [
+          "resource_id"
+        ],
+        "title": "DisruptionRequest"
+      },
+      "Driver": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResourceStatus",
+            "default": "available"
+          },
+          "shift_remaining_s": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Shift Remaining S"
+          },
+          "qualified": {
+            "type": "boolean",
+            "title": "Qualified",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "shift_remaining_s"
+        ],
+        "title": "Driver"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Priority": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "title": "Priority"
+      },
+      "ResourceStatus": {
+        "type": "string",
+        "enum": [
+          "available",
+          "reserved",
+          "operating",
+          "restricted",
+          "maintenance",
+          "out_of_service"
+        ],
+        "title": "ResourceStatus"
+      },
+      "SimulationEvent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "time_s": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Time S"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "time_s",
+          "event_type",
+          "message"
+        ],
+        "title": "SimulationEvent"
+      },
+      "TerminalState": {
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          },
+          "recovery_enabled": {
+            "type": "boolean",
+            "title": "Recovery Enabled",
+            "default": true
+          },
+          "time_s": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Time S",
+            "default": 0
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision",
+            "default": 0
+          },
+          "vessels": {
+            "items": {
+              "$ref": "#/components/schemas/Vessel"
+            },
+            "type": "array",
+            "title": "Vessels"
+          },
+          "berths": {
+            "items": {
+              "$ref": "#/components/schemas/Berth"
+            },
+            "type": "array",
+            "title": "Berths"
+          },
+          "cranes": {
+            "items": {
+              "$ref": "#/components/schemas/Crane"
+            },
+            "type": "array",
+            "title": "Cranes"
+          },
+          "drivers": {
+            "items": {
+              "$ref": "#/components/schemas/Driver"
+            },
+            "type": "array",
+            "title": "Drivers"
+          },
+          "trucks": {
+            "items": {
+              "$ref": "#/components/schemas/Truck"
+            },
+            "type": "array",
+            "title": "Trucks"
+          },
+          "containers": {
+            "items": {
+              "$ref": "#/components/schemas/Container"
+            },
+            "type": "array",
+            "title": "Containers"
+          },
+          "yards": {
+            "items": {
+              "$ref": "#/components/schemas/Yard"
+            },
+            "type": "array",
+            "title": "Yards"
+          },
+          "trains": {
+            "items": {
+              "$ref": "#/components/schemas/Train"
+            },
+            "type": "array",
+            "title": "Trains"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/SimulationEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "disruptions": {
+            "items": {
+              "$ref": "#/components/schemas/Disruption"
+            },
+            "type": "array",
+            "title": "Disruptions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario_id"
+        ],
+        "title": "TerminalState"
+      },
+      "Train": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "departure_time_s": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Departure Time S"
+          },
+          "departed_at_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departed At S"
+          },
+          "arrived_at_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrived At S"
+          },
+          "delay_s": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Delay S",
+            "default": 0
+          },
+          "capacity_teu": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Capacity Teu"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResourceStatus",
+            "default": "available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "departure_time_s",
+          "capacity_teu"
+        ],
+        "title": "Train"
+      },
+      "TransportMode": {
+        "type": "string",
+        "enum": [
+          "road",
+          "rail"
+        ],
+        "title": "TransportMode"
+      },
+      "Truck": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "fuel_percent": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Fuel Percent"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResourceStatus",
+            "default": "available"
+          },
+          "driver_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver Id"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          },
+          "active_container_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Container Id"
+          },
+          "origin_yard_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Yard Id"
+          },
+          "task_started_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Started S"
+          },
+          "task_due_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Due S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "fuel_percent",
+          "location"
+        ],
+        "title": "Truck"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Vessel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "arrival_time_s": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Arrival Time S"
+          },
+          "length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Length M"
+          },
+          "draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Draft M"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority",
+            "default": 2
+          },
+          "status": {
+            "$ref": "#/components/schemas/VesselStatus",
+            "default": "approaching"
+          },
+          "assigned_berth_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Berth Id"
+          },
+          "reberth_target_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reberth Target Id"
+          },
+          "reberth_due_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reberth Due S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "arrival_time_s",
+          "length_m",
+          "draft_m"
+        ],
+        "title": "Vessel"
+      },
+      "VesselStatus": {
+        "type": "string",
+        "enum": [
+          "approaching",
+          "waiting",
+          "berthed",
+          "unloading",
+          "reberthing",
+          "departed"
+        ],
+        "title": "VesselStatus"
+      },
+      "Yard": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "capacity_teu": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Capacity Teu"
+          },
+          "supports_reefer": {
+            "type": "boolean",
+            "title": "Supports Reefer",
+            "default": false
+          },
+          "supports_hazardous": {
+            "type": "boolean",
+            "title": "Supports Hazardous",
+            "default": false
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResourceStatus",
+            "default": "available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "capacity_teu"
+        ],
+        "title": "Yard"
+      }
+    }
+  }
+}

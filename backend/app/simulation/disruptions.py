@@ -132,6 +132,9 @@ def process_disruptions(state, emit, tick_seconds):
         if isinstance(resource, Truck) and resource.task_due_s is not None:
             resource.task_due_s += tick_seconds
 
+            if resource.task_started_s is not None:
+                resource.task_started_s += tick_seconds
+
         if (
             isinstance(resource, Train)
             and resource.departed_at_s is not None

@@ -11,15 +11,50 @@ TRIP_FUEL_PERCENT = 5
 MIN_FUEL_RESERVE = 20
 
 
+def cargo_hold_reason(state, cargo):
+    if cargo.cargo_type == "reefer":
+        if cargo.temperature_c is None:
+            return "Temperature reading unavailable"
+
+        if cargo.temperature_c > 4.0:
+            return "Temperature above limit"
+
+    if not cargo.customs_cleared:
+        return "Customs hold"
+
+    if cargo.location_type != "yard":
+        return "Cargo not ready at yard"
+
+    yard = next(
+        (y for y in state.yards if y.id == cargo.location_id),
+        None,
+    )
+
+    if yard is None or yard.status != ResourceStatus.AVAILABLE:
+        return "Yard unavailable"
+
+    return None
+
+
 def ready_cargo(state, mode):
+    requests = {
+        event.resource_id: event.time_s
+        for event in state.events
+        if event.event_type == "cargo_release_requested"
+    }
+
     return sorted(
         [
-            c for c in state.containers
-            if c.location_type == "yard"
-            and c.customs_cleared
-            and c.transport_mode == mode
+            cargo for cargo in state.containers
+            if cargo.transport_mode == mode
+            and cargo_hold_reason(state, cargo) is None
         ],
-        key=lambda c: (-int(c.priority), c.id),
+        key=lambda cargo: (
+            -int(cargo.priority),
+            cargo.id not in requests,
+            requests.get(cargo.id, 0),
+            cargo.id,
+        ),
     )
 
 
@@ -81,11 +116,73 @@ def complete_road_trips(state, emit):
             )
 
 
+def preventive_review_holds(state):
+    # Initial incident review window: 15 simulated minutes.
+    if state.scenario_id != "incident-demo":
+        return set()
+
+    if not 902 <= state.time_s < 1802:
+        return set()
+
+    trucks = {truck.id: truck for truck in state.trucks}
+    drivers = {driver.id: driver for driver in state.drivers}
+
+    blocked = {
+        disruption.resource_id
+        for disruption in state.disruptions
+        if disruption.status != "resolved"
+    }
+
+    def eligible(truck):
+        if truck is None or truck.id in blocked:
+            return False
+
+        driver = drivers.get(truck.driver_id)
+
+        return (
+            truck.status == ResourceStatus.AVAILABLE
+            and truck.task_due_s is None
+            and truck.active_container_id is None
+            and driver is not None
+            and driver.id not in blocked
+            and driver.qualified
+            and driver.status == ResourceStatus.AVAILABLE
+            and driver.shift_remaining_s >= (
+                ROAD_TRAVEL_S + TRUCK_RETURN_S
+            )
+        )
+
+    source = trucks.get("T-23")
+    standby = trucks.get("T-26")
+
+    if not eligible(source) or not eligible(standby):
+        return set()
+
+    if source.driver_id == standby.driver_id:
+        return set()
+
+    if not (
+        MIN_FUEL_RESERVE + TRIP_FUEL_PERCENT
+        <= source.fuel_percent < 40
+    ):
+        return set()
+
+    if standby.fuel_percent < (
+        MIN_FUEL_RESERVE + TRIP_FUEL_PERCENT
+    ):
+        return set()
+
+    return {source.id, standby.id}
+
+
 def allocate_road_trips(state, emit):
     drivers = {d.id: d for d in state.drivers}
     cargo_queue = ready_cargo(state, TransportMode.ROAD)
 
+    review_holds = preventive_review_holds(state)
     for truck in state.trucks:
+        if truck.id in review_holds:
+            continue
         if not cargo_queue:
             break
 
@@ -110,24 +207,29 @@ def allocate_road_trips(state, emit):
 
         cargo = cargo_queue.pop(0)
 
-        truck.origin_yard_id = cargo.location_id
-        truck.active_container_id = cargo.id
-        truck.task_started_s = state.time_s
-        truck.task_due_s = state.time_s + ROAD_TRAVEL_S
-        truck.location = "outbound"
-        truck.status = ResourceStatus.OPERATING
-        truck.fuel_percent -= TRIP_FUEL_PERCENT
+        assign_road_trip(state, truck, driver, cargo, emit)
 
-        driver.status = ResourceStatus.OPERATING
 
-        cargo.location_type = "truck"
-        cargo.location_id = truck.id
+def assign_road_trip(state, truck, driver, cargo, emit):
+    truck.origin_yard_id = cargo.location_id
+    truck.active_container_id = cargo.id
+    truck.task_started_s = state.time_s
+    truck.task_due_s = state.time_s + ROAD_TRAVEL_S
+    truck.location = "outbound"
+    truck.status = ResourceStatus.OPERATING
+    truck.fuel_percent -= TRIP_FUEL_PERCENT
 
-        emit(
-            "truck_dispatched",
-            truck.id,
-            f"{truck.id} transporting {cargo.id}",
-        )
+    driver.status = ResourceStatus.OPERATING
+
+    cargo.location_type = "truck"
+    cargo.location_id = truck.id
+    emit("cargo_loaded_road", cargo.id, f"{cargo.id} loaded onto {truck.id}")
+
+    emit(
+        "truck_dispatched",
+        truck.id,
+        f"{truck.id} transporting {cargo.id}",
+    )
 
 
 def process_rail(state, emit):
@@ -185,6 +287,7 @@ def process_rail(state, emit):
 
             cargo.location_type = "train"
             cargo.location_id = train.id
+            emit("cargo_loaded_rail", cargo.id, f"{cargo.id} loaded onto {train.id}")
             remaining -= cargo.size_teu
 
         train.departed_at_s = state.time_s

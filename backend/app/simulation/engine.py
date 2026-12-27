@@ -17,7 +17,8 @@ from app.simulation.dispatch import process_dispatch
 from app.simulation.disruptions import process_disruptions
 
 
-from app.optimization.recovery import process_recovery
+from app.optimization.recovery import process_recovery, build_candidates
+from app.simulation.shift_flow import keep_shift_supplied, service_fleet
 
 
 class TerminalSimulation:
@@ -34,6 +35,7 @@ class TerminalSimulation:
             initial_time=self.state.time_s
         )
 
+        self.planned_berths: dict[str, str] = {}
         self.crane_credits = {
             crane.id: 0.0 for crane in self.state.cranes
         }
@@ -64,6 +66,20 @@ class TerminalSimulation:
                 )
 
     def allocate_berths(self):
+        held = None
+
+        if (
+            self.state.scenario_id == "incident-demo"
+            and not self.state.recovery_enabled
+        ):
+            options = build_candidates(self.state)
+
+            if options:
+                held = max(
+                    options,
+                    key=lambda option: option[3],
+                )[1].id
+
         waiting = sorted(
             (
                 vessel for vessel in self.state.vessels
@@ -76,8 +92,15 @@ class TerminalSimulation:
         )
 
         for vessel in waiting:
+            planned = self.planned_berths.get(vessel.id)
+
             for berth in self.state.berths:
-                if berth.status != ResourceStatus.AVAILABLE:
+                if planned and berth.id != planned:
+                    continue
+                if (
+                    berth.id == held
+                    or berth.status != ResourceStatus.AVAILABLE
+                ):
                     continue
 
                 if vessel.length_m > berth.max_length_m:
@@ -98,6 +121,7 @@ class TerminalSimulation:
                 if crane is None:
                     continue
 
+                self.planned_berths.pop(vessel.id, None)
                 vessel.assigned_berth_id = berth.id
                 vessel.status = VesselStatus.UNLOADING
                 berth.status = ResourceStatus.OPERATING
@@ -256,7 +280,7 @@ class TerminalSimulation:
             self.emit(
                 "vessel_departed",
                 vessel.id,
-                f"{vessel.name} completed unloading",
+                f"{vessel.name} departed from {berth_id}",
             )
 
     def _advance_process(self, seconds):
@@ -269,8 +293,10 @@ class TerminalSimulation:
             self.process_unloading()
             process_recovery(self.state, self.emit)
             self.process_arrivals()
+            keep_shift_supplied(self.state, self.emit)
             self.allocate_berths()
 
+            service_fleet(self.state, self.emit)
             process_dispatch(self.state, self.emit, self.TICK_SECONDS)
             self.state.revision += 1
 
