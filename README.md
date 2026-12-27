@@ -26,6 +26,10 @@ It combines discrete-event simulation, an interactive digital twin, constraint-b
 
 <!-- PORTSYNC_HEADER_END -->
 
+![PortSync simulation demonstration](docs/screenshots/demo.gif)
+
+---
+
 ## Table of Contents
 
 - [Overview](#overview)
