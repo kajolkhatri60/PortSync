@@ -1,33 +1,50 @@
-# PortSync
-
-### Constraint-aware terminal operations simulation and disruption recovery
-
-PortSync is an interactive maritime operations simulation platform that models the movement of vessels, containers, equipment and transport resources across a port terminal.
-
-It combines discrete-event simulation, an interactive digital twin, constraint-based planning and recovery optimization to help operators understand operational disruptions, evaluate feasible alternatives and measure the impact of recovery decisions.
-
----
-
-**React · TypeScript · FastAPI · SimPy · Google OR-Tools · Three.js**
-
----
-
 <!-- PORTSYNC_HEADER_START -->
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![SimPy](https://img.shields.io/badge/Simulation-SimPy-3F626E?style=flat-square)
-![OR-Tools](https://img.shields.io/badge/Optimization-OR--Tools-4285F4?style=flat-square)
-![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=three.js&logoColor=white)
+
+<p align="center">
+  <a href="https://port-sync-black.vercel.app/">
+    <img src="docs/assets/portsync-banner.svg"
+         alt="PortSync — Maritime Operations Simulation"
+         width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <strong>
+    <a href="https://port-sync-black.vercel.app/">Open the live app</a>
+  </strong>
+  &nbsp;·&nbsp;
+  <a href="#animated-demo">Watch the demo</a>
+  &nbsp;·&nbsp;
+  <a href="#features">Product walkthrough</a>
+  &nbsp;·&nbsp;
+  <a href="#system-architecture">System architecture</a>
+  &nbsp;·&nbsp;
+  <a href="https://portsync-backend-ssor.onrender.com/docs">API documentation</a>
+</p>
+
+> PortSync is a maritime terminal simulation and
+> decision-support platform that detects operational
+> disruptions, evaluates feasible recovery plans,
+> and measures their impact before changes are approved.
+>
+> The prototype uses synthetic operational data
+> and a functioning simulation backend.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+  <img src="https://img.shields.io/badge/Three.js-303030?style=flat-square&logo=threedotjs&logoColor=white" />
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" />
+  <img src="https://img.shields.io/badge/SimPy-3F626E?style=flat-square" />
+  <img src="https://img.shields.io/badge/OR--Tools-3F626E?style=flat-square" />
+  <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" />
+  <img src="https://img.shields.io/badge/Render-20232A?style=flat-square&logo=render&logoColor=white" />
+</p>
 
 <!-- PORTSYNC_HEADER_END -->
 
-![PortSync simulation demonstration](docs/screenshots/demo.gif)
-
----
-
-## Table of Contents
+<details>
+<summary><strong>Contents</strong></summary>
 
 - [Overview](#overview)
 - [Problem Statement](#problem-statement)
@@ -51,6 +68,25 @@ It combines discrete-event simulation, an interactive digital twin, constraint-b
 - [Future Roadmap](#future-roadmap)
 
 ---
+
+</details>
+
+## Animated demo
+
+<p align="center">
+  <a href="https://port-sync-black.vercel.app/digital-twin">
+    <img src="docs/screenshots/demo.gif"
+         alt="PortSync animated terminal digital twin"
+         width="100%" />
+  </a>
+</p>
+
+Explore the interactive 3D model, moving vessels,
+cargo handling and operational disruptions in the
+[working Digital Twin](https://port-sync-black.vercel.app/digital-twin).
+
+> The backend may take a moment to wake up
+> after inactivity.
 
 ## Overview
 
